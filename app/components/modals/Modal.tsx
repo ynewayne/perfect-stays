@@ -98,7 +98,6 @@ const Modal: React.FC<ModalProps> = ({
           md:h-auto
           "
         >
-          {/*content*/}
           <div
             className={`
             translate
@@ -126,7 +125,6 @@ const Modal: React.FC<ModalProps> = ({
               focus:outline-none
             "
             >
-              {/*header*/}
               <div
                 className="
                 flex 
@@ -153,9 +151,7 @@ const Modal: React.FC<ModalProps> = ({
                 </button>
                 <div className="text-lg font-semibold">{title}</div>
               </div>
-              {/*body*/}
               <div className="relative p-6 flex-auto">{body}</div>
-              {/*footer*/}
               <div className="flex flex-col gap-2 p-6">
                 <div
                   className="
