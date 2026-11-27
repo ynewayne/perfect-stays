@@ -7,6 +7,7 @@ import ToasterProvider from "./providers/ToasterProvider";
 import RegisterModal from "./components/modals/RegisterModal";
 import LoginModal from "./components/modals/LoginModal";
 import RentModal from "./components/modals/RentModal";
+import SearchModal from "./components/modals/SearchModal";
 import getCurrentUser from "./actions/getCurrentUser";
 import ClientOnly from "./components/ClientOnly";
 
@@ -16,7 +17,8 @@ const font = Nunito({
 
 export const metadata: Metadata = {
   title: "Perfect Stays",
-  description: "Discover and book unique stays around the world with Perfect Stays.",
+  description:
+    "Discover and book unique stays around the world with Perfect Stays.",
 };
 
 export default async function RootLayout({
@@ -34,6 +36,7 @@ export default async function RootLayout({
           <LoginModal />
           <RegisterModal />
           <RentModal />
+          <SearchModal />
           <Navbar currentUser={currentUser} />
         </ClientOnly>
         <div className="pb-20 pt-28">{children}</div>
