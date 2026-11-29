@@ -1,9 +1,9 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { AiOutlineMenu } from "react-icons/ai";
 import { signOut } from "next-auth/react";
-import { useRouter } from "next/navigation";
+import { usePathname, useRouter } from "next/navigation";
 
 import useLoginModal from "@/app/hooks/useLoginModal";
 import useRegisterModal from "@/app/hooks/useRegisterModal";
@@ -20,6 +20,9 @@ interface UserMenuProps {
 
 const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   const router = useRouter();
+  const pathname = usePathname();
+  const menuRef = useRef<HTMLDivElement>(null);
+  const idleTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const loginModal = useLoginModal();
   const registerModal = useRegisterModal();
@@ -28,11 +31,68 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
 
   const [isOpen, setIsOpen] = useState(false);
 
+  const closeMenu = useCallback(() => {
+    setIsOpen(false);
+  }, []);
+
   const toggleOpen = useCallback(() => {
     setIsOpen((value) => !value);
   }, []);
 
+  const resetIdleTimer = useCallback(() => {
+    if (idleTimerRef.current) {
+      clearTimeout(idleTimerRef.current);
+    }
+    idleTimerRef.current = setTimeout(() => {
+      setIsOpen(false);
+    }, 4500);
+  }, []);
+
+  // Close on route change
+  useEffect(() => {
+    setIsOpen(false);
+  }, [pathname]);
+
+  // Close on click outside, Escape key, or brief inactivity
+  useEffect(() => {
+    if (!isOpen) {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      return;
+    }
+
+    resetIdleTimer();
+
+    const handlePointerDown = (event: MouseEvent | TouchEvent) => {
+      if (menuRef.current && !menuRef.current.contains(event.target as Node)) {
+        setIsOpen(false);
+      }
+    };
+
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === "Escape") {
+        setIsOpen(false);
+      }
+    };
+
+    document.addEventListener("mousedown", handlePointerDown);
+    document.addEventListener("touchstart", handlePointerDown);
+    document.addEventListener("keydown", handleKeyDown);
+
+    return () => {
+      if (idleTimerRef.current) clearTimeout(idleTimerRef.current);
+      document.removeEventListener("mousedown", handlePointerDown);
+      document.removeEventListener("touchstart", handlePointerDown);
+      document.removeEventListener("keydown", handleKeyDown);
+    };
+  }, [isOpen, resetIdleTimer]);
+
+  const handleAction = useCallback((action: () => void) => {
+    setIsOpen(false);
+    action();
+  }, []);
+
   const onRent = useCallback(() => {
+    setIsOpen(false);
     if (!currentUser) {
       return loginModal.onOpen();
     }
@@ -41,20 +101,20 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   }, [loginModal, rentModal, currentUser]);
 
   return (
-    <div className="relative">
+    <div ref={menuRef} className="relative">
       <div className="flex flex-row items-center gap-3">
         <div
           onClick={onRent}
           className="
             hidden
             md:block
-            text-sm 
-            font-semibold 
-            py-3 
-            px-4 
-            rounded-full 
-            hover:bg-neutral-100 
-            transition 
+            text-sm
+            font-semibold
+            py-3
+            px-4
+            rounded-full
+            hover:bg-neutral-100
+            transition
             cursor-pointer
           "
         >
@@ -66,15 +126,15 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
           p-4
           md:py-1
           md:px-2
-          border-[1px] 
-          border-neutral-200 
-          flex 
-          flex-row 
-          items-center 
-          gap-3 
-          rounded-full 
-          cursor-pointer 
-          hover:shadow-md 
+          border-[1px]
+          border-neutral-200
+          flex
+          flex-row
+          items-center
+          gap-3
+          rounded-full
+          cursor-pointer
+          hover:shadow-md
           transition
           "
         >
@@ -86,17 +146,19 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
       </div>
       {isOpen && (
         <div
+          onMouseMove={resetIdleTimer}
           className="
-            absolute 
-            rounded-xl 
+            absolute
+            rounded-xl
             shadow-md
             w-[40vw]
-            md:w-3/4 
-            bg-white 
-            overflow-hidden 
-            right-0 
-            top-12 
+            md:w-3/4
+            bg-white
+            overflow-hidden
+            right-0
+            top-12
             text-sm
+            z-30
           "
         >
           <div className="flex flex-col cursor-pointer">
@@ -104,33 +166,48 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
               <>
                 <MenuItem
                   label="My trips"
-                  onClick={() => router.push("/trips")}
+                  onClick={() => handleAction(() => router.push("/trips"))}
                 />
                 <MenuItem
                   label="My favorites"
-                  onClick={() => router.push("/favorites")}
+                  onClick={() => handleAction(() => router.push("/favorites"))}
                 />
                 <MenuItem
                   label="My reservations"
-                  onClick={() => router.push("/reservations")}
+                  onClick={() => handleAction(() => router.push("/reservations"))}
                 />
                 <MenuItem
                   label="My properties"
-                  onClick={() => router.push("/properties")}
+                  onClick={() => handleAction(() => router.push("/properties"))}
                 />
-                <MenuItem label="Messages" onClick={() => router.push("/messages")} />
+                <MenuItem
+                  label="Messages"
+                  onClick={() => handleAction(() => router.push("/messages"))}
+                />
                 <MenuItem
                   label={currentUser?.phoneVerified ? "Phone verified" : "Verify phone"}
-                  onClick={profileModal.onOpen}
+                  onClick={() => handleAction(profileModal.onOpen)}
                 />
-                <MenuItem label="List your stay" onClick={rentModal.onOpen} />
+                <MenuItem
+                  label="List your stay"
+                  onClick={() => handleAction(rentModal.onOpen)}
+                />
                 <hr />
-                <MenuItem label="Logout" onClick={() => signOut()} />
+                <MenuItem
+                  label="Logout"
+                  onClick={() => handleAction(() => signOut())}
+                />
               </>
             ) : (
               <>
-                <MenuItem label="Login" onClick={loginModal.onOpen} />
-                <MenuItem label="Sign up" onClick={registerModal.onOpen} />
+                <MenuItem
+                  label="Login"
+                  onClick={() => handleAction(loginModal.onOpen)}
+                />
+                <MenuItem
+                  label="Sign up"
+                  onClick={() => handleAction(registerModal.onOpen)}
+                />
               </>
             )}
           </div>

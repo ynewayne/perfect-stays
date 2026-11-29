@@ -101,15 +101,18 @@ const RentModal = () => {
       : data.imageSrc
       ? [data.imageSrc]
       : [];
-    if (urls.length === 0) {
+
+    if ((step === STEPS.IMAGES || step === STEPS.PRICE) && urls.length === 0) {
       toast.error("Please upload at least one photo.");
       return;
     }
-    data.imageUrls = urls;
-    data.imageSrc = urls[0];
+
     if (step !== STEPS.PRICE) {
       return onNext();
     }
+
+    data.imageUrls = urls;
+    data.imageSrc = urls[0];
 
     setIsLoading(true);
 
