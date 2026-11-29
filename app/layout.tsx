@@ -8,6 +8,7 @@ import RegisterModal from "./components/modals/RegisterModal";
 import LoginModal from "./components/modals/LoginModal";
 import RentModal from "./components/modals/RentModal";
 import SearchModal from "./components/modals/SearchModal";
+import ProfileModal from "./components/modals/ProfileModal";
 import getCurrentUser from "./actions/getCurrentUser";
 import ClientOnly from "./components/ClientOnly";
 
@@ -37,6 +38,7 @@ export default async function RootLayout({
           <RegisterModal />
           <RentModal />
           <SearchModal />
+          <ProfileModal currentUser={currentUser} />
           <Navbar currentUser={currentUser} />
         </ClientOnly>
         <div className="pb-20 pt-28">{children}</div>

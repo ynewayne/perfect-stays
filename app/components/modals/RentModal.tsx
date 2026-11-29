@@ -23,8 +23,9 @@ enum STEPS {
   LOCATION = 1,
   INFO = 2,
   IMAGES = 3,
-  DESCRIPTION = 4,
-  PRICE = 5,
+  DETAILS = 4,
+  DESCRIPTION = 5,
+  PRICE = 6,
 }
 
 const RentModal = () => {
@@ -49,9 +50,13 @@ const RentModal = () => {
       roomCount: 1,
       bathroomCount: 1,
       imageSrc: "",
+      imageUrls: [] as string[],
       price: 1,
       title: "",
       description: "",
+      amenities: [] as string[],
+      houseRules: [] as string[],
+      instantBook: true,
     },
   });
 
@@ -61,6 +66,10 @@ const RentModal = () => {
   const roomCount = watch("roomCount");
   const bathroomCount = watch("bathroomCount");
   const imageSrc = watch("imageSrc");
+  const imageUrls: string[] = watch("imageUrls") || [];
+  const amenities: string[] = watch("amenities") || [];
+  const houseRules: string[] = watch("houseRules") || [];
+  const instantBook: boolean = watch("instantBook") ?? true;
 
   const Map = useMemo(
     () =>
@@ -87,6 +96,17 @@ const RentModal = () => {
   };
 
   const onSubmit: SubmitHandler<FieldValues> = (data) => {
+    const urls: string[] = Array.isArray(data.imageUrls) && data.imageUrls.length > 0
+      ? data.imageUrls
+      : data.imageSrc
+      ? [data.imageSrc]
+      : [];
+    if (urls.length === 0) {
+      toast.error("Please upload at least one photo.");
+      return;
+    }
+    data.imageUrls = urls;
+    data.imageSrc = urls[0];
     if (step !== STEPS.PRICE) {
       return onNext();
     }
@@ -210,9 +230,118 @@ const RentModal = () => {
           subtitle="Show guests what your place looks like!"
         />
         <ImageUpload
-          value={imageSrc}
-          onChange={(val) => setCustomValue("imageSrc", val)}
+          value={imageUrls}
+          onChange={(urls) => {
+            setCustomValue("imageUrls", urls);
+            setCustomValue("imageSrc", urls[0] || "");
+          }}
         />
+      </div>
+    );
+  }
+
+  if (step === STEPS.DETAILS) {
+    const amenityOptions = [
+      "Wi-Fi",
+      "Backup Power (Inverter / Generator)",
+      "24/7 Security / Gated Compound",
+      "Air Conditioning",
+      "Free Parking",
+      "Equipped Kitchen",
+      "Swimming Pool",
+      "Workspace",
+    ];
+    const ruleOptions = [
+      "No Smoking Indoors",
+      "No Parties or Events",
+      "Quiet Hours After 10 PM",
+      "Pets Allowed",
+      "Check-In ID Required",
+    ];
+
+    const toggleItem = (field: "amenities" | "houseRules", item: string) => {
+      const current: string[] = field === "amenities" ? amenities : houseRules;
+      const next = current.includes(item)
+        ? current.filter((x) => x !== item)
+        : [...current, item];
+      setCustomValue(field, next);
+    };
+
+    bodyContent = (
+      <div className="flex flex-col gap-6 max-h-[60vh] overflow-y-auto pr-1">
+        <Heading
+          title="Amenities, house rules & booking mode"
+          subtitle="Help travelers know what to expect before they book"
+        />
+
+        <div className="flex flex-col gap-2">
+          <div className="text-sm font-semibold text-neutral-800">Amenities</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {amenityOptions.map((item) => {
+              const selected = amenities.includes(item);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleItem("amenities", item)}
+                  className={
+                    "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
+                    (selected
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
+                  }
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="text-sm font-semibold text-neutral-800">House Rules</div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            {ruleOptions.map((item) => {
+              const selected = houseRules.includes(item);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleItem("houseRules", item)}
+                  className={
+                    "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
+                    (selected
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
+                  }
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
+
+        <div className="flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 bg-neutral-50">
+          <div>
+            <div className="text-sm font-semibold text-neutral-800">Instant Book</div>
+            <div className="text-xs text-neutral-500">
+              Allow guests to confirm available dates immediately
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setCustomValue("instantBook", !instantBook)}
+            className={
+              "px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
+              (instantBook
+                ? "bg-rose-500 text-white"
+                : "bg-neutral-200 text-neutral-700")
+            }
+          >
+            {instantBook ? "Enabled" : "Request Only"}
+          </button>
+        </div>
       </div>
     );
   }

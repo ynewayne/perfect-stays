@@ -9,6 +9,8 @@ export interface IListingsParams {
   endDate?: string;
   locationValue?: string;
   category?: string;
+  amenities?: string;
+  instantBook?: string;
 }
 
 export default async function getListings(params: IListingsParams) {
@@ -22,6 +24,8 @@ export default async function getListings(params: IListingsParams) {
       endDate,
       locationValue,
       category,
+      amenities,
+      instantBook,
     } = params;
 
     let query: any = {};
@@ -54,6 +58,22 @@ export default async function getListings(params: IListingsParams) {
 
     if (locationValue) {
       query.locationValue = locationValue;
+    }
+
+    if (instantBook === "true") {
+      query.instantBook = true;
+    }
+
+    if (amenities) {
+      const list = amenities
+        .split(",")
+        .map((s) => s.trim())
+        .filter(Boolean);
+      if (list.length > 0) {
+        query.amenities = {
+          hasEvery: list,
+        };
+      }
     }
 
     if (startDate && endDate) {

@@ -14,6 +14,14 @@ export default async function getListingById(params: IParams) {
       },
       include: {
         user: true,
+        reviews: {
+          include: {
+            user: true,
+          },
+          orderBy: {
+            createdAt: "desc",
+          },
+        },
       },
     });
 
@@ -30,6 +38,15 @@ export default async function getListingById(params: IParams) {
         updatedAt: listing.user.updatedAt.toISOString(),
         emailVerified: listing.user.emailVerified?.toISOString() || null,
       },
+      reviews: listing.reviews.map((review) => ({
+        ...review,
+        createdAt: review.createdAt.toISOString(),
+        user: {
+          id: review.user.id,
+          name: review.user.name,
+          image: review.user.image,
+        },
+      })),
     };
   } catch (error: any) {
     throw new Error(error);

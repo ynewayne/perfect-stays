@@ -14,13 +14,19 @@ model User {
   emailVerified DateTime?
   image          String?
   hashedPassword String?
+  phone          String?
+  phoneVerified  Boolean   @default(false)
   createdAt      DateTime  @default(now())
   updatedAt      DateTime  @updatedAt
   favoriteIds    String[]  @db.ObjectId
+  reviews       Review[]
+  sentMessages  Message[] @relation("SentMessages")
+  receivedMessages Message[] @relation("ReceivedMessages")
 
   accounts     Account[]
   listings     Listing[]
   reservations Reservation[]
+
 }
 
 model Account {
@@ -47,6 +53,7 @@ model Listing {
   title         String
   description   String
   imageSrc      String
+  imageUrls     String[] @default([])
   createdAt     DateTime @default(now())
   category      String
   roomCount     Int
@@ -55,9 +62,14 @@ model Listing {
   locationValue String
   userId        String   @db.ObjectId
   price         Int
+  amenities     String[] @default([])
+  houseRules    String[] @default([])
+  instantBook   Boolean  @default(true)
 
   user         User          @relation(fields: [userId], references: [id], onDelete: Cascade)
   reservations Reservation[]
+  reviews      Review[]
+  messages     Message[]
 }
 
 model Reservation {
@@ -66,9 +78,39 @@ model Reservation {
   listingId  String   @db.ObjectId
   startDate  DateTime
   endDate    DateTime
-  totalPrice Int
+  totalPrice       Int
+  paymentProvider  String   @default("PENDING")
+  paymentStatus    String   @default("PENDING")
+  paymentReference String?
   createdAt  DateTime @default(now())
 
   user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
   listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+}
+
+model Review {
+  id        String   @id @default(auto()) @map("_id") @db.ObjectId
+  rating    Int
+  comment   String
+  listingId String   @db.ObjectId
+  userId    String   @db.ObjectId
+  createdAt DateTime @default(now())
+
+  listing Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
+model Message {
+  id               String   @id @default(auto()) @map("_id") @db.ObjectId
+  body             String
+  isSuggested      Boolean  @default(false)
+  needsHostHandoff Boolean  @default(false)
+  listingId        String   @db.ObjectId
+  senderId         String   @db.ObjectId
+  recipientId      String   @db.ObjectId
+  createdAt        DateTime @default(now())
+
+  listing   Listing @relation(fields: [listingId], references: [id], onDelete: Cascade)
+  sender    User    @relation("SentMessages", fields: [senderId], references: [id], onDelete: Cascade)
+  recipient User    @relation("ReceivedMessages", fields: [recipientId], references: [id], onDelete: Cascade)
 }

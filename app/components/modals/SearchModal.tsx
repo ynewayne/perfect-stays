@@ -19,7 +19,19 @@ enum STEPS {
   LOCATION = 0,
   DATE = 1,
   INFO = 2,
+  COMFORTS = 3,
 }
+
+const COMFORT_FILTERS = [
+  "Wi-Fi",
+  "Backup Power (Inverter / Generator)",
+  "24/7 Security / Gated Compound",
+  "Air Conditioning",
+  "Free Parking",
+  "Equipped Kitchen",
+  "Swimming Pool",
+  "Workspace",
+];
 
 const SearchModal = () => {
   const router = useRouter();
@@ -32,6 +44,8 @@ const SearchModal = () => {
   const [guestCount, setGuestCount] = useState(1);
   const [roomCount, setRoomCount] = useState(1);
   const [bathroomCount, setBathroomCount] = useState(1);
+  const [instantBookOnly, setInstantBookOnly] = useState(false);
+  const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
   const [dateRange, setDateRange] = useState<Range>({
     startDate: new Date(),
     endDate: new Date(),
@@ -54,8 +68,14 @@ const SearchModal = () => {
     setStep((value) => value + 1);
   }, []);
 
+  const toggleAmenity = useCallback((item: string) => {
+    setSelectedAmenities((prev) =>
+      prev.includes(item) ? prev.filter((a) => a !== item) : [...prev, item]
+    );
+  }, []);
+
   const onSubmit = useCallback(async () => {
-    if (step !== STEPS.INFO) {
+    if (step !== STEPS.COMFORTS) {
       return onNext();
     }
 
@@ -71,6 +91,9 @@ const SearchModal = () => {
       guestCount,
       roomCount,
       bathroomCount,
+      instantBook: instantBookOnly ? "true" : undefined,
+      amenities:
+        selectedAmenities.length > 0 ? selectedAmenities.join(",") : undefined,
     };
 
     if (dateRange.startDate) {
@@ -99,14 +122,16 @@ const SearchModal = () => {
     router,
     guestCount,
     roomCount,
+    bathroomCount,
+    instantBookOnly,
+    selectedAmenities,
     dateRange,
     onNext,
-    bathroomCount,
     params,
   ]);
 
   const actionLabel = useMemo(() => {
-    if (step === STEPS.INFO) {
+    if (step === STEPS.COMFORTS) {
       return "Search";
     }
 
@@ -174,6 +199,66 @@ const SearchModal = () => {
           title="Bathrooms"
           subtitle="How many bathrooms do you need?"
         />
+      </div>
+    );
+  }
+
+  if (step === STEPS.COMFORTS) {
+    bodyContent = (
+      <div className="flex flex-col gap-6">
+        <Heading
+          title="Stress-free arrival essentials"
+          subtitle="Filter for instant confirmation and ready-to-rest comforts"
+        />
+
+        <div className="flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 bg-neutral-50">
+          <div>
+            <div className="text-sm font-semibold text-neutral-800">
+              Instant Book only
+            </div>
+            <div className="text-xs text-neutral-500">
+              Skip waiting for approval when you need a room right away
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setInstantBookOnly((prev) => !prev)}
+            className={
+              "px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
+              (instantBookOnly
+                ? "bg-rose-500 text-white"
+                : "bg-neutral-200 text-neutral-700")
+            }
+          >
+            {instantBookOnly ? "Instant Only" : "Any Booking"}
+          </button>
+        </div>
+
+        <div className="flex flex-col gap-2">
+          <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">
+            Must-have amenities
+          </div>
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-2 max-h-56 overflow-y-auto pr-1">
+            {COMFORT_FILTERS.map((item) => {
+              const active = selectedAmenities.includes(item);
+              return (
+                <button
+                  key={item}
+                  type="button"
+                  onClick={() => toggleAmenity(item)}
+                  className={
+                    "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
+                    (active
+                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
+                  }
+                >
+                  {item}
+                </button>
+              );
+            })}
+          </div>
+        </div>
       </div>
     );
   }

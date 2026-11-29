@@ -8,6 +8,7 @@ import { useRouter } from "next/navigation";
 import useLoginModal from "@/app/hooks/useLoginModal";
 import useRegisterModal from "@/app/hooks/useRegisterModal";
 import useRentModal from "@/app/hooks/useRentModal";
+import useProfileModal from "@/app/hooks/useProfileModal";
 import { SafeUser } from "@/app/types";
 
 import MenuItem from "./MenuItem";
@@ -23,6 +24,7 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
   const loginModal = useLoginModal();
   const registerModal = useRegisterModal();
   const rentModal = useRentModal();
+  const profileModal = useProfileModal();
 
   const [isOpen, setIsOpen] = useState(false);
 
@@ -115,6 +117,11 @@ const UserMenu: React.FC<UserMenuProps> = ({ currentUser }) => {
                 <MenuItem
                   label="My properties"
                   onClick={() => router.push("/properties")}
+                />
+                <MenuItem label="Messages" onClick={() => router.push("/messages")} />
+                <MenuItem
+                  label={currentUser?.phoneVerified ? "Phone verified" : "Verify phone"}
+                  onClick={profileModal.onOpen}
                 />
                 <MenuItem label="List your stay" onClick={rentModal.onOpen} />
                 <hr />

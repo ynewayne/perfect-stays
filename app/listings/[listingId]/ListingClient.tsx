@@ -8,13 +8,15 @@ import { useRouter } from "next/navigation";
 import { differenceInDays, eachDayOfInterval } from "date-fns";
 
 import useLoginModal from "@/app/hooks/useLoginModal";
-import { SafeListing, SafeReservation, SafeUser } from "@/app/types";
+import { SafeListing, SafeReservation, SafeReview, SafeUser } from "@/app/types";
+import ListingReviews from "@/app/components/listings/ListingReviews";
+import ContactHostBox from "@/app/components/listings/ContactHostBox";
 
 import Container from "@/app/components/Container";
 import { categories } from "@/app/components/navbar/Categories";
 import ListingHead from "@/app/components/listings/ListingHead";
 import ListingInfo from "@/app/components/listings/ListingInfo";
-import ListingReservation from "@/app/components/listings/ListingReservation";
+import ListingReservation, { PaymentMethod } from "@/app/components/listings/ListingReservation";
 
 const initialDateRange = {
   startDate: new Date(),
@@ -26,6 +28,7 @@ interface ListingClientProps {
   reservations?: SafeReservation[];
   listing: SafeListing & {
     user: SafeUser;
+    reviews?: SafeReview[];
   };
   currentUser?: SafeUser | null;
 }
@@ -60,6 +63,8 @@ const ListingClient: React.FC<ListingClientProps> = ({
   const [isLoading, setIsLoading] = useState(false);
   const [totalPrice, setTotalPrice] = useState(listing.price);
   const [dateRange, setDateRange] = useState<Range>(initialDateRange);
+  const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("MPESA");
+  const [mpesaPhone, setMpesaPhone] = useState<string>(currentUser?.phone || "");
 
   const onCreateReservation = useCallback(() => {
     if (!currentUser) {
@@ -73,9 +78,18 @@ const ListingClient: React.FC<ListingClientProps> = ({
         startDate: dateRange.startDate,
         endDate: dateRange.endDate,
         listingId: listing?.id,
+        paymentProvider: paymentMethod,
+        mpesaPhone,
       })
-      .then(() => {
-        toast.success("Listing reserved!");
+      .then((res) => {
+        const data = res.data || {};
+        if (data.checkoutUrl) {
+          window.location.href = data.checkoutUrl;
+          return;
+        }
+        toast.success(
+          data.message || "Reservation created! Complete payment prompt if sent."
+        );
         setDateRange(initialDateRange);
         router.push("/trips");
       })
@@ -111,6 +125,7 @@ const ListingClient: React.FC<ListingClientProps> = ({
           <ListingHead
             title={listing.title}
             imageSrc={listing.imageSrc}
+            imageUrls={listing.imageUrls}
             locationValue={listing.locationValue}
             id={listing.id}
             currentUser={currentUser}
@@ -132,6 +147,9 @@ const ListingClient: React.FC<ListingClientProps> = ({
               guestCount={listing.guestCount}
               bathroomCount={listing.bathroomCount}
               locationValue={listing.locationValue}
+              amenities={listing.amenities}
+              houseRules={listing.houseRules}
+              instantBook={listing.instantBook}
             />
             <div
               className="
@@ -149,6 +167,10 @@ const ListingClient: React.FC<ListingClientProps> = ({
                 onSubmit={onCreateReservation}
                 disabled={isLoading}
                 disabledDates={disabledDates}
+                paymentMethod={paymentMethod}
+                onChangePaymentMethod={setPaymentMethod}
+                mpesaPhone={mpesaPhone}
+                onChangeMpesaPhone={setMpesaPhone}
               />
             </div>
           </div>
