@@ -10,11 +10,15 @@ import { SafeReservation, SafeUser } from "@/app/types";
 import Heading from "@/app/components/Heading";
 import Container from "@/app/components/Container";
 import ListingCard from "@/app/components/listings/ListingCard";
+import dynamic from "next/dynamic";
+import { getCityProfile, getNearbyExperiences } from "@/app/libs/getNearbyExperiences";
 
 interface TripsClientProps {
   reservations: SafeReservation[];
   currentUser?: SafeUser | null;
 }
+
+const Map = dynamic(() => import("@/app/components/Map"), { ssr: false });
 
 const TripsClient: React.FC<TripsClientProps> = ({
   reservations,
@@ -23,6 +27,8 @@ const TripsClient: React.FC<TripsClientProps> = ({
   const router = useRouter();
   const searchParams = useSearchParams();
   const [deletingId, setDeletingId] = useState("");
+  const [openHintsId, setOpenHintsId] = useState<string | null>(null);
+  const [openMapId, setOpenMapId] = useState<string | null>(null);
 
   useEffect(() => {
     const payment = searchParams?.get("payment");
@@ -129,6 +135,113 @@ const TripsClient: React.FC<TripsClientProps> = ({
                 {reservation.paymentReference && (
                   <div className="text-[10px] text-neutral-500 truncate">
                     Ref: {reservation.paymentReference}
+                  </div>
+                )}
+                {reservation.listing?.locationValue && (
+                  <div className="pt-1 border-t border-neutral-200/80">
+                    <button
+                      type="button"
+                      onClick={() =>
+                        setOpenHintsId(
+                          openHintsId === reservation.id ? null : reservation.id
+                        )
+                      }
+                      className="text-[11px] text-neutral-600 hover:text-neutral-900 underline underline-offset-2 cursor-pointer"
+                    >
+                      {openHintsId === reservation.id
+                        ? "Hide nearby ideas"
+                        : `Nearby ideas in ${reservation.listing.locationValue}`}
+                    </button>
+                    {openHintsId === reservation.id && (() => {
+                      const profile = getCityProfile(reservation.listing.locationValue);
+                      const hints = getNearbyExperiences(reservation.listing.locationValue);
+                      const isMapOpen = openMapId === reservation.id;
+                      const stayQuery = encodeURIComponent(reservation.listing.locationValue);
+                      const markers = profile
+                        ? [
+                            { position: profile.center, label: `Stay: ${reservation.listing.locationValue}` },
+                            ...hints
+                              .filter((h) => Array.isArray(h.coords))
+                              .map((h) => ({ position: h.coords as [number, number], label: h.title })),
+                          ]
+                        : [];
+
+                      return (
+                        <div className="mt-2 flex flex-col gap-1.5">
+                          <div className="flex items-center justify-between gap-2 text-[10px]">
+                            {profile ? (
+                              <button
+                                type="button"
+                                onClick={() =>
+                                  setOpenMapId(isMapOpen ? null : reservation.id)
+                                }
+                                className="text-neutral-700 hover:text-neutral-950 font-medium underline underline-offset-2 cursor-pointer"
+                              >
+                                {isMapOpen ? "Hide map" : "Show map"}
+                              </button>
+                            ) : (
+                              <span />
+                            )}
+                            <a
+                              href={`https://www.google.com/maps/search/?api=1&query=${stayQuery}`}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="text-neutral-600 hover:text-neutral-900 underline underline-offset-2"
+                            >
+                              Back to stay
+                            </a>
+                          </div>
+
+                          {isMapOpen && profile && (
+                            <div className="my-1">
+                            </div>
+                          )}
+
+                          {hints.map((hint) => {
+                            const spotQuery = encodeURIComponent(
+                              hint.coords
+                                ? `${hint.coords[0]},${hint.coords[1]}`
+                                : `${hint.title}, ${reservation.listing.locationValue}`
+                            );
+
+                            return (
+                              <div
+                                key={hint.id}
+                                className="p-2 rounded bg-white border border-neutral-200 flex flex-col gap-1"
+                              >
+                                <div className="text-[10px] font-semibold text-neutral-400">
+                                  {hint.kind}
+                                </div>
+                                <div className="text-[11px] font-medium text-neutral-800">
+                                  {hint.title}
+                                </div>
+                                <div className="text-[10px] text-neutral-500">
+                                  {hint.note}
+                                </div>
+                                <div className="pt-0.5 flex items-center gap-3 text-[10px]">
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${spotQuery}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-neutral-700 hover:text-neutral-950 underline underline-offset-2"
+                                  >
+                                    Open spot
+                                  </a>
+                                  <a
+                                    href={`https://www.google.com/maps/search/?api=1&query=${stayQuery}`}
+                                    target="_blank"
+                                    rel="noopener noreferrer"
+                                    className="text-neutral-500 hover:text-neutral-800 underline underline-offset-2"
+                                  >
+                                    Back to stay
+                                  </a>
+                                </div>
+                              </div>
+                            );
+                          })}
+                        </div>
+                      );
+                    })()}
                   </div>
                 )}
               </div>

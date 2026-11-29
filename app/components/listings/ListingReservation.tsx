@@ -150,6 +150,9 @@ const ListingReservation: React.FC<ListingReservationProps> = ({
         <div>Total</div>
         <div>$ {totalPrice}</div>
       </div>
+      <div className="px-4 pb-3.5 text-[11px] text-neutral-400">
+        Local guides, rides & nearby spots can be explored gently after booking.
+      </div>
     </div>
   );
 };
