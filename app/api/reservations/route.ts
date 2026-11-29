@@ -292,9 +292,20 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Invalid reservation dates." }, { status: 400 });
   }
 
+  const existingOwnPending = await prisma.reservation.findFirst({
+    where: {
+      userId: currentUser.id,
+      listingId,
+      startDate: parsedStart,
+      endDate: parsedEnd,
+      paymentStatus: "PENDING",
+    },
+  });
+
   const overlapping = await prisma.reservation.findFirst({
     where: {
       listingId,
+      ...(existingOwnPending ? { id: { not: existingOwnPending.id } } : {}),
       AND: [
         { startDate: { lt: parsedEnd } },
         { endDate: { gt: parsedStart } },
@@ -313,17 +324,25 @@ export async function POST(request: Request) {
   const nightCount = Math.max(1, Math.round((parsedEnd.getTime() - parsedStart.getTime()) / msPerDay));
   const computedTotalPrice = nightCount * listing.price;
 
-  const reservation = await prisma.reservation.create({
-    data: {
-      userId: currentUser.id,
-      listingId,
-      startDate: parsedStart,
-      endDate: parsedEnd,
-      totalPrice: computedTotalPrice,
-      paymentProvider: provider,
-      paymentStatus: "PENDING",
-    },
-  });
+  const reservation = existingOwnPending
+    ? await prisma.reservation.update({
+        where: { id: existingOwnPending.id },
+        data: {
+          totalPrice: computedTotalPrice,
+          paymentProvider: provider,
+        },
+      })
+    : await prisma.reservation.create({
+        data: {
+          userId: currentUser.id,
+          listingId,
+          startDate: parsedStart,
+          endDate: parsedEnd,
+          totalPrice: computedTotalPrice,
+          paymentProvider: provider,
+          paymentStatus: "PENDING",
+        },
+      });
 
   const origin =
     process.env.NEXT_PUBLIC_APP_URL ||

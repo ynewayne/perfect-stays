@@ -150,7 +150,7 @@ const TripsClient: React.FC<TripsClientProps> = ({
                     >
                       {openHintsId === reservation.id
                         ? "Hide nearby ideas"
-                        : `Nearby ideas in ${reservation.listing.locationValue}`}
+                        : `Local gems around you`}
                     </button>
                     {openHintsId === reservation.id && (() => {
                       const profile = getCityProfile(reservation.listing.locationValue);
