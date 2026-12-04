@@ -184,7 +184,7 @@ const RentModal = () => {
       <div className="flex flex-col gap-8">
         <Heading
           title="Where is your place located?"
-          subtitle="Help guests find you!"
+          subtitle="Add a location so guests can find your residence."
         />
         <CountrySelect
           value={location}
@@ -199,7 +199,7 @@ const RentModal = () => {
       <div className="flex flex-col gap-8">
         <Heading
           title="Share some basics about your place"
-          subtitle="What amenities do you have?"
+          subtitle="Share the details guests will want to know."
         />
         <Counter
           onChange={(val) => setCustomValue("guestCount", val)}
@@ -230,7 +230,7 @@ const RentModal = () => {
       <div className="flex flex-col gap-8">
         <Heading
           title="Add a photo of your place"
-          subtitle="Show guests what your place looks like!"
+          subtitle="Choose clear photos that give a feel for the space."
         />
         <ImageUpload
           value={imageUrls}
@@ -290,7 +290,7 @@ const RentModal = () => {
                   className={
                     "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
                     (selected
-                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      ? "border-accent-500 bg-accent-500 text-white"
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
                   }
                 >
@@ -314,7 +314,7 @@ const RentModal = () => {
                   className={
                     "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
                     (selected
-                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      ? "border-accent-500 bg-accent-500 text-white"
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
                   }
                 >
@@ -338,7 +338,7 @@ const RentModal = () => {
             className={
               "px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
               (instantBook
-                ? "bg-rose-500 text-white"
+                ? "bg-accent-500 text-white"
                 : "bg-neutral-200 text-neutral-700")
             }
           >

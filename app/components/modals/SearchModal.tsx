@@ -1,13 +1,13 @@
 "use client";
 
 import qs from "query-string";
-import dynamic from "next/dynamic";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { Range } from "react-date-range";
 import { formatISO } from "date-fns";
 import { useRouter, useSearchParams } from "next/navigation";
 
 import useSearchModal from "@/app/hooks/useSearchModal";
+import useCountries from "@/app/hooks/useCountries";
 
 import Modal from "./Modal";
 import Calendar from "../inputs/Calendar";
@@ -37,6 +37,8 @@ const SearchModal = () => {
   const router = useRouter();
   const searchModal = useSearchModal();
   const params = useSearchParams();
+  const { getByValue } = useCountries();
+  const searchParamsString = params?.toString() ?? "";
 
   const [step, setStep] = useState(STEPS.LOCATION);
 
@@ -46,19 +48,70 @@ const SearchModal = () => {
   const [bathroomCount, setBathroomCount] = useState(1);
   const [instantBookOnly, setInstantBookOnly] = useState(false);
   const [selectedAmenities, setSelectedAmenities] = useState<string[]>([]);
+  const [hasSelectedDates, setHasSelectedDates] = useState(false);
   const [dateRange, setDateRange] = useState<Range>({
     startDate: new Date(),
     endDate: new Date(),
     key: "selection",
   });
 
-  const Map = useMemo(
-    () =>
-      dynamic(() => import("../Map"), {
-        ssr: false,
-      }),
-    [location]
-  );
+  useEffect(() => {
+    if (!searchModal.isOpen) return;
+
+    const currentQuery = qs.parse(searchParamsString);
+    const locationValue =
+      typeof currentQuery.locationValue === "string"
+        ? currentQuery.locationValue
+        : undefined;
+    const startDate =
+      typeof currentQuery.startDate === "string"
+        ? new Date(currentQuery.startDate)
+        : undefined;
+    const endDate =
+      typeof currentQuery.endDate === "string"
+        ? new Date(currentQuery.endDate)
+        : undefined;
+    const hasValidDates = Boolean(
+      startDate &&
+        endDate &&
+        !Number.isNaN(startDate.getTime()) &&
+        !Number.isNaN(endDate.getTime()) &&
+        startDate < endDate
+    );
+    const guestCountValue = Number(currentQuery.guestCount);
+    const roomCountValue = Number(currentQuery.roomCount);
+    const bathroomCountValue = Number(currentQuery.bathroomCount);
+
+    setStep(STEPS.LOCATION);
+    setLocation(locationValue ? getByValue(locationValue) : undefined);
+    setGuestCount(
+      Number.isFinite(guestCountValue) && guestCountValue > 0
+        ? guestCountValue
+        : 1
+    );
+    setRoomCount(
+      Number.isFinite(roomCountValue) && roomCountValue > 0
+        ? roomCountValue
+        : 1
+    );
+    setBathroomCount(
+      Number.isFinite(bathroomCountValue) && bathroomCountValue > 0
+        ? bathroomCountValue
+        : 1
+    );
+    setInstantBookOnly(currentQuery.instantBook === "true");
+    setSelectedAmenities(
+      typeof currentQuery.amenities === "string"
+        ? currentQuery.amenities.split(",").filter(Boolean)
+        : []
+    );
+    setHasSelectedDates(hasValidDates);
+    setDateRange({
+      startDate: hasValidDates ? startDate : new Date(),
+      endDate: hasValidDates ? endDate : new Date(),
+      key: "selection",
+    });
+  }, [searchModal.isOpen, searchParamsString, getByValue]);
 
   const onBack = useCallback(() => {
     setStep((value) => value - 1);
@@ -79,29 +132,39 @@ const SearchModal = () => {
       return onNext();
     }
 
-    let currentQuery = {};
-
-    if (params) {
-      currentQuery = qs.parse(params.toString());
-    }
+    const currentQuery = qs.parse(searchParamsString);
 
     const updatedQuery: any = {
       ...currentQuery,
-      locationValue: location?.value,
       guestCount,
       roomCount,
       bathroomCount,
-      instantBook: instantBookOnly ? "true" : undefined,
-      amenities:
-        selectedAmenities.length > 0 ? selectedAmenities.join(",") : undefined,
     };
 
-    if (dateRange.startDate) {
-      updatedQuery.startDate = formatISO(dateRange.startDate);
+    if (location?.value) {
+      updatedQuery.locationValue = location.value;
+    } else {
+      delete updatedQuery.locationValue;
     }
 
-    if (dateRange.endDate) {
+    if (instantBookOnly) {
+      updatedQuery.instantBook = "true";
+    } else {
+      delete updatedQuery.instantBook;
+    }
+
+    if (selectedAmenities.length > 0) {
+      updatedQuery.amenities = selectedAmenities.join(",");
+    } else {
+      delete updatedQuery.amenities;
+    }
+
+    if (hasSelectedDates && dateRange.startDate && dateRange.endDate) {
+      updatedQuery.startDate = formatISO(dateRange.startDate);
       updatedQuery.endDate = formatISO(dateRange.endDate);
+    } else {
+      delete updatedQuery.startDate;
+      delete updatedQuery.endDate;
     }
 
     const url = qs.stringifyUrl(
@@ -126,8 +189,9 @@ const SearchModal = () => {
     instantBookOnly,
     selectedAmenities,
     dateRange,
+    hasSelectedDates,
     onNext,
-    params,
+    searchParamsString,
   ]);
 
   const actionLabel = useMemo(() => {
@@ -168,9 +232,34 @@ const SearchModal = () => {
           subtitle="Choose the dates that suit your stay."
         />
         <Calendar
-          onChange={(value) => setDateRange(value.selection)}
+          onChange={(value) => {
+            setDateRange(value.selection);
+            setHasSelectedDates(
+              Boolean(
+                value.selection.startDate &&
+                  value.selection.endDate &&
+                  value.selection.startDate < value.selection.endDate
+              )
+            );
+          }}
           value={dateRange}
         />
+        {hasSelectedDates && (
+          <button
+            type="button"
+            onClick={() => {
+              setDateRange({
+                startDate: new Date(),
+                endDate: new Date(),
+                key: "selection",
+              });
+              setHasSelectedDates(false);
+            }}
+            className="self-start text-sm font-medium text-neutral-600 underline underline-offset-4"
+          >
+            Clear dates
+          </button>
+        )}
       </div>
     );
   }
@@ -207,8 +296,8 @@ const SearchModal = () => {
     bodyContent = (
       <div className="flex flex-col gap-6">
         <Heading
-          title="Stress-free arrival essentials"
-          subtitle="Choose the comforts and booking options that matter to you."
+          title="Comfort and booking preferences"
+          subtitle="Choose the details that matter for your stay."
         />
 
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 bg-neutral-50">
@@ -226,7 +315,7 @@ const SearchModal = () => {
             className={
               "px-3 py-1.5 rounded-full text-xs font-semibold transition cursor-pointer " +
               (instantBookOnly
-                ? "bg-rose-500 text-white"
+                ? "bg-accent-500 text-white"
                 : "bg-neutral-200 text-neutral-700")
             }
           >
@@ -249,7 +338,7 @@ const SearchModal = () => {
                   className={
                     "text-left px-3 py-2.5 rounded-lg border text-xs font-medium transition cursor-pointer " +
                     (active
-                      ? "border-neutral-900 bg-neutral-900 text-white"
+                      ? "border-accent-500 bg-accent-500 text-white"
                       : "border-neutral-300 bg-white text-neutral-700 hover:border-neutral-500")
                   }
                 >
@@ -266,7 +355,7 @@ const SearchModal = () => {
   return (
     <Modal
       isOpen={searchModal.isOpen}
-      title="Filters"
+      title="Find a stay"
       actionLabel={actionLabel}
       onSubmit={onSubmit}
       secondaryActionLabel={secondaryActionLabel}

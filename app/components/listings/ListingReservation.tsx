@@ -82,7 +82,7 @@ const ListingReservation: React.FC<ListingReservationProps> = ({
                 className={
                   "p-2.5 rounded-lg border text-left transition cursor-pointer " +
                   (selected
-                    ? "border-neutral-900 bg-neutral-900 text-white"
+                    ? "border-accent-500 bg-accent-500 text-white"
                     : "border-neutral-300 bg-white text-neutral-800 hover:border-neutral-500")
                 }
               >

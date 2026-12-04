@@ -25,10 +25,10 @@ const CategoryInput: React.FC<CategoryInputProps> = ({
         flex
         flex-col
         gap-3
-        hover:border-black
+        hover:border-accent-500
         transition
         cursor-pointer
-        ${selected ? "border-black" : "border-neutral-200"}
+        ${selected ? "border-accent-500" : "border-neutral-200"}
       `}
     >
       <Icon size={30} />

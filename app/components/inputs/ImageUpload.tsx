@@ -145,7 +145,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
         className={
           "relative cursor-pointer transition border-dashed border-2 p-10 flex flex-col justify-center items-center gap-3 rounded-xl " +
           (isDragging
-            ? "border-rose-500 bg-rose-50 text-rose-600"
+            ? "border-accent-500 bg-accent-50 text-accent-600"
             : "border-neutral-300 hover:opacity-80 text-neutral-600")
         }
       >
@@ -194,7 +194,7 @@ const ImageUpload: React.FC<ImageUploadProps> = ({
                   type="button"
                   title="Remove photo"
                   onClick={(e) => handleRemove(idx, e)}
-                  className="p-1.5 rounded-full bg-rose-500 text-white hover:bg-rose-600 shadow"
+                  className="p-1.5 rounded-full bg-neutral-800 text-white hover:bg-neutral-700 shadow"
                 >
                   <TbTrash size={14} />
                 </button>

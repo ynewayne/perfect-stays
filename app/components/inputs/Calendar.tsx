@@ -18,7 +18,7 @@ const DatePicker: React.FC<DatePickerProps> = ({
 }) => {
   return (
     <DateRange
-      rangeColors={["#262626"]}
+      rangeColors={["#2f3e34"]}
       ranges={[value]}
       date={new Date()}
       onChange={onChange}

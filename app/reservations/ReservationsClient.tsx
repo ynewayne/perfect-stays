@@ -106,7 +106,7 @@ const ReservationsClient: React.FC<ReservationsClientProps> = ({
                 </div>
 
                 {hasHandoff && (
-                  <div className="px-2 py-1 rounded bg-rose-50 text-rose-700 font-semibold text-[11px]">
+                  <div className="px-2 py-1 rounded bg-accent-50 text-accent-700 font-semibold text-[11px]">
                     Direct Host Connection Requested
                   </div>
                 )}

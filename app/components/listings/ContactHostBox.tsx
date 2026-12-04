@@ -19,32 +19,32 @@ interface ContactHostBoxProps {
 
 const TRAVELER_SUGGESTIONS = [
   {
-    label: "Tired arrival — smooth check-in & directions",
+    label: "Arrival and check-in",
     message:
-      "Hi! I'm arriving tired and would love simple step-by-step check-in directions and gate/entry details so arrival is effortless.",
+      "Hello, could you share the check-in steps and the best directions or location pin before I arrive?",
     conciergeTip:
-      "Tip: Ask for exact pin/gate instructions and check-in code before boarding your flight or ride.",
+      "Confirm the entrance, access details, and arrival time with your host.",
   },
   {
-    label: "Airport pickup or trusted ride help",
+    label: "Getting around",
     message:
-      "Hello! Could you share trusted airport/station pickup options or a reliable local driver contact for my arrival time?",
+      "Hello, do you have any local transport or airport pickup recommendations for my arrival?",
     conciergeTip:
-      "Tip: Confirm estimated travel time and whether the driver meets at arrivals or outside the terminal.",
+      "Your host may be able to suggest a local driver or explain the easiest route.",
   },
   {
-    label: "Power, Wi-Fi & hot water readiness",
+    label: "Home essentials",
     message:
-      "Hi there! Just checking that Wi-Fi, backup power/inverter (if available), and hot water are set for when I get in.",
+      "Hello, could you let me know what to expect for Wi-Fi, water, and power during my stay?",
     conciergeTip:
-      "Tip: Great to confirm before settling in so you can rest or work right away.",
+      "Ask about the amenities you rely on before you arrive.",
   },
   {
-    label: "Late check-in / rest right away",
+    label: "Arrival time",
     message:
-      "Hi! My travel schedule may put me in late—can we arrange a smooth late check-in so I can rest quickly?",
+      "Hello, I may arrive later in the evening. Would late check-in be possible?",
     conciergeTip:
-      "Tip: Letting the host know your approximate arrival window helps them have everything ready.",
+      "Sharing an approximate arrival time helps your host plan for your check-in.",
   },
 ];
 
@@ -106,7 +106,7 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
       setDraft("");
       toast.success(
         options.needsHostHandoff
-          ? "Sent to host with direct connection request!"
+          ? "Your note was sent to the host."
           : "Message sent to " + (host.name || "host")
       );
     } catch (error: any) {
@@ -128,7 +128,7 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
                 : "Message " + (host?.name || "your host")}
             </div>
             <div className="text-xs text-neutral-500">
-              Arriving tired? Tap a suggested note below or connect directly with the owner.
+              Send a note about arrival, the home, or the surrounding area.
             </div>
           </div>
         </div>
@@ -139,20 +139,20 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
             disabled={isSending}
             onClick={() =>
               sendMessage(
-                "Please connect me directly with you — I'd like personal help coordinating my arrival for " +
+                "Hello, I’m staying at " +
                   listingTitle +
-                  ".",
+                  ". Could you help me plan my arrival?",
                 { needsHostHandoff: true }
               )
             }
             className="
               flex items-center gap-1.5 px-3.5 py-2 rounded-lg
-              bg-neutral-900 hover:bg-neutral-800 text-white
+              bg-accent-500 hover:bg-accent-600 text-white
               text-xs font-semibold transition cursor-pointer
             "
           >
             <TbUserCheck size={16} />
-            <span>Connect directly with host</span>
+            <span>Message host directly</span>
           </button>
         )}
       </div>
@@ -160,8 +160,8 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
       {!isHost && (
         <div className="flex flex-col gap-2.5">
           <div className="flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-neutral-500">
-            <TbPlaneArrival size={15} className="text-rose-500" />
-            <span>Suggested quick asks (no guesswork)</span>
+            <TbPlaneArrival size={15} className="text-accent-500" />
+            <span>A few things you can ask</span>
           </div>
 
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-2">
@@ -176,7 +176,7 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
                 }}
                 className="
                   text-left p-3 rounded-lg border border-neutral-200
-                  hover:border-rose-400 hover:bg-rose-50/40
+                  hover:border-accent-400 hover:bg-accent-50/40
                   text-xs font-medium text-neutral-800 transition cursor-pointer
                 "
               >
@@ -187,7 +187,7 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
 
           {activeTip && (
             <div className="flex items-start gap-2 p-3 rounded-lg bg-neutral-50 border border-neutral-200 text-xs text-neutral-600">
-              <TbBatteryCharging size={16} className="text-rose-500 shrink-0 mt-0.5" />
+              <TbBatteryCharging size={16} className="text-accent-500 shrink-0 mt-0.5" />
               <span>{activeTip}</span>
             </div>
           )}
@@ -211,7 +211,7 @@ const ContactHostBox: React.FC<ContactHostBoxProps> = ({
                 <div className="flex items-center justify-between gap-2 text-[10px] opacity-75">
                   <span>{mine ? "You" : msg.sender?.name || "Host"}</span>
                   {msg.needsHostHandoff && (
-                    <span className="font-semibold text-rose-400">
+                    <span className="font-semibold text-accent-400">
                       Direct Host Request
                     </span>
                   )}

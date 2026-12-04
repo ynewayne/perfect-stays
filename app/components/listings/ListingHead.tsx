@@ -142,7 +142,7 @@ const ListingHead: React.FC<ListingHeadProps> = ({
                   relative w-20 h-16 sm:w-24 sm:h-20 shrink-0 rounded-lg overflow-hidden border-2 transition cursor-pointer
                   ${
                     idx === safeIndex
-                      ? "border-rose-500 ring-2 ring-rose-200"
+                      ? "border-accent-500 ring-2 ring-accent-200"
                       : "border-transparent opacity-70 hover:opacity-100"
                   }
                 `}
@@ -220,7 +220,7 @@ const ListingHead: React.FC<ListingHeadProps> = ({
                     relative w-16 h-12 shrink-0 rounded-md overflow-hidden border-2 transition cursor-pointer
                     ${
                       idx === safeIndex
-                        ? "border-rose-500"
+                        ? "border-accent-500"
                         : "border-transparent opacity-60 hover:opacity-100"
                     }
                   `}

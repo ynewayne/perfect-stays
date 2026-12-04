@@ -57,7 +57,7 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
         comment: comment.trim(),
       });
 
-      toast.success("Review published!");
+      toast.success("Thank you for sharing your stay.");
       setComment("");
       setRating(5);
       router.refresh();
@@ -72,7 +72,7 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
     <div className="flex flex-col gap-6 pt-4">
       <div className="flex items-center justify-between flex-wrap gap-2">
         <div className="flex items-center gap-2 text-xl font-semibold">
-          <AiFillStar className="text-rose-500" size={22} />
+          <AiFillStar className="text-accent-500" size={22} />
           <span>
             {averageRating ? `${averageRating} · ${reviews.length} review${reviews.length === 1 ? "" : "s"}` : "No reviews yet"}
           </span>
@@ -85,7 +85,7 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span className="text-sm font-medium text-neutral-700">
-            Leave a rating & review
+            Share a few details about your stay
           </span>
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((starValue) => {
@@ -96,10 +96,10 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
                   type="button"
                   aria-label={`Rate ${starValue} star${starValue === 1 ? "" : "s"}`}
                   onClick={() => setRating(starValue)}
-                  className="p-0.5 cursor-pointer transition hover:scale-110"
+                  className="flex min-h-10 min-w-10 items-center justify-center rounded-full cursor-pointer transition hover:bg-accent-50"
                 >
                   {filled ? (
-                    <AiFillStar className="text-rose-500" size={22} />
+                    <AiFillStar className="text-accent-500" size={22} />
                   ) : (
                     <AiOutlineStar className="text-neutral-400" size={22} />
                   )}
@@ -116,8 +116,8 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
           onChange={(e) => setComment(e.target.value)}
           placeholder={
             currentUser
-              ? "Share details about cleanliness, location, host communication, or stay experience..."
-              : "Log in to share your stay review..."
+              ? "What stood out about the home, your arrival, or your host?"
+              : "Log in to share a note about your stay."
           }
           className="
             w-full
@@ -154,14 +154,18 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
                   <Avatar src={review.user?.image} />
                   <div>
                     <div className="text-sm font-semibold">
-                      {review.user?.name || "Verified Guest"}
+                      {review.user?.name || "Guest"}
                     </div>
                     <div className="text-xs text-neutral-400">
-                      {new Date(review.createdAt).toLocaleDateString()}
+                      {new Date(review.createdAt).toLocaleDateString("en-KE", {
+                        day: "numeric",
+                        month: "long",
+                        year: "numeric",
+                      })}
                     </div>
                   </div>
                 </div>
-                <div className="flex items-center gap-0.5 text-rose-500">
+                <div className="flex items-center gap-0.5 text-accent-500">
                   {Array.from({ length: review.rating }).map((_, idx) => (
                     <AiFillStar key={idx} size={15} />
                   ))}
@@ -173,6 +177,12 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
             </div>
           ))}
         </div>
+      )}
+      {reviews.length === 0 && (
+        <p className="text-sm leading-relaxed text-neutral-600">
+          No guest notes yet. After your stay, share what made the place
+          memorable.
+        </p>
       )}
     </div>
   );

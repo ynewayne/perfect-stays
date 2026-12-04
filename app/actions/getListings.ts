@@ -77,22 +77,23 @@ export default async function getListings(params: IListingsParams) {
     }
 
     if (startDate && endDate) {
-      query.NOT = {
-        reservations: {
-          some: {
-            OR: [
-              {
-                endDate: { gte: startDate },
-                startDate: { lte: startDate },
-              },
-              {
-                startDate: { lte: endDate },
-                endDate: { gte: endDate },
-              },
-            ],
+      const requestedStart = new Date(startDate);
+      const requestedEnd = new Date(endDate);
+
+      if (
+        !Number.isNaN(requestedStart.getTime()) &&
+        !Number.isNaN(requestedEnd.getTime()) &&
+        requestedStart < requestedEnd
+      ) {
+        query.NOT = {
+          reservations: {
+            some: {
+              startDate: { lt: requestedEnd },
+              endDate: { gt: requestedStart },
+            },
           },
-        },
-      };
+        };
+      }
     }
 
     const listings = await prisma.listing.findMany({

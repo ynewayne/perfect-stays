@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { BiSearch } from "react-icons/bi";
 import { useSearchParams } from "next/navigation";
-import { differenceInDays } from "date-fns";
+import { format } from "date-fns";
 
 import useSearchModal from "@/app/hooks/useSearchModal";
 import useCountries from "@/app/hooks/useCountries";
@@ -20,7 +20,7 @@ const Search = () => {
 
   const locationLabel = useMemo(() => {
     if (locationValue) {
-      return getByValue(locationValue as string)?.label;
+      return getByValue(locationValue as string)?.label || "Anywhere";
     }
 
     return "Anywhere";
@@ -30,16 +30,19 @@ const Search = () => {
     if (startDate && endDate) {
       const start = new Date(startDate as string);
       const end = new Date(endDate as string);
-      let diff = differenceInDays(end, start);
 
-      if (diff === 0) {
-        diff = 1;
+      if (
+        Number.isNaN(start.getTime()) ||
+        Number.isNaN(end.getTime()) ||
+        start >= end
+      ) {
+        return "Any dates";
       }
 
-      return `${diff} Days`;
+      return `${format(start, "d MMM")} – ${format(end, "d MMM")}`;
     }
 
-    return "Any Week";
+    return "Any dates";
   }, [startDate, endDate]);
 
   const guestLabel = useMemo(() => {
@@ -51,18 +54,26 @@ const Search = () => {
   }, [guestCount]);
 
   return (
-    <div
+    <button
+      type="button"
       onClick={searchModal.onOpen}
+      aria-label={`Search stays: ${locationLabel}, ${durationLabel}, ${guestLabel}`}
       className="
-        border-[1px] 
+        min-h-11
+        border
+        border-neutral-200
         w-full
         md:w-auto 
-        py-2 
+        py-1.5
         rounded-full 
         shadow-sm 
         hover:shadow-md 
         transition 
         cursor-pointer
+        text-left
+        focus-visible:outline-none
+        focus-visible:ring-2
+        focus-visible:ring-accent-500
       "
     >
       <div
@@ -108,7 +119,7 @@ const Search = () => {
             pl-3
             sm:pl-6
             pr-2 
-            text-gray-600 
+            text-neutral-600
             flex 
             flex-row 
             items-center 
@@ -120,7 +131,7 @@ const Search = () => {
           <div
             className="
               p-2 
-              bg-rose-500 
+              bg-accent-500
               rounded-full 
               text-white
             "
@@ -129,7 +140,7 @@ const Search = () => {
           </div>
         </div>
       </div>
-    </div>
+    </button>
   );
 };
 

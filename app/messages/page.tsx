@@ -49,7 +49,7 @@ export default async function MessagesPage() {
                     <span>{new Date(m.createdAt).toLocaleString()}</span>
                   </div>
                   {m.needsHostHandoff && (
-                    <span className="inline-block w-fit text-[11px] font-semibold px-2 py-0.5 rounded bg-rose-50 text-rose-600">
+                    <span className="inline-block w-fit text-[11px] font-semibold px-2 py-0.5 rounded bg-accent-50 text-accent-700">
                       Direct Host Connection Requested
                     </span>
                   )}

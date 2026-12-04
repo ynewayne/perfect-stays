@@ -1,5 +1,26 @@
 @import "tailwindcss";
 
+@theme {
+  --color-neutral-50: #f3efe8;
+  --color-neutral-100: #ede8e0;
+  --color-neutral-200: #e6e0d6;
+  --color-neutral-300: #d6d0c6;
+  --color-neutral-400: #8a857c;
+  --color-neutral-500: #5e5a52;
+  --color-neutral-600: #5e5a52;
+  --color-neutral-700: #45423b;
+  --color-neutral-800: #1c1b19;
+  --color-neutral-900: #1c1b19;
+  --color-accent-50: #f1f3f0;
+  --color-accent-100: #e7ebe7;
+  --color-accent-200: #d7ded7;
+  --color-accent-300: #bbc7bd;
+  --color-accent-400: #718276;
+  --color-accent-500: #2f3e34;
+  --color-accent-600: #26342b;
+  --color-accent-700: #202c24;
+}
+
 html,
 body,
 :root {
@@ -9,6 +30,8 @@ body,
 html,
 body {
   overflow-x: clip;
+  background-color: #faf8f5;
+  color: #1c1b19;
 }
 
 .leaflet-bottom,
