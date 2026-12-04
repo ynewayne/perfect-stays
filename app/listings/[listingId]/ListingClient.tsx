@@ -26,6 +26,7 @@ const initialDateRange = {
 
 interface ListingClientProps {
   reservations?: SafeReservation[];
+  canReview: boolean;
   listing: SafeListing & {
     user: SafeUser;
     reviews?: SafeReview[];
@@ -37,6 +38,7 @@ const ListingClient: React.FC<ListingClientProps> = ({
   listing,
   reservations = [],
   currentUser,
+  canReview,
 }) => {
   const loginModal = useLoginModal();
   const router = useRouter();
@@ -65,6 +67,10 @@ const ListingClient: React.FC<ListingClientProps> = ({
   const [dateRange, setDateRange] = useState<Range>(initialDateRange);
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>("MPESA");
   const [mpesaPhone, setMpesaPhone] = useState<string>(currentUser?.phone || "");
+  const numberOfNights = useMemo(() => {
+    if (!dateRange.startDate || !dateRange.endDate) return 1;
+    return Math.max(1, differenceInDays(dateRange.endDate, dateRange.startDate));
+  }, [dateRange]);
 
   const onCreateReservation = useCallback(() => {
     if (!currentUser) {
@@ -160,8 +166,10 @@ const ListingClient: React.FC<ListingClientProps> = ({
               "
             >
               <ListingReservation
+                listingId={listing.id}
                 price={listing.price}
                 totalPrice={totalPrice}
+                numberOfNights={numberOfNights}
                 onChangeDate={(value) => setDateRange(value)}
                 dateRange={dateRange}
                 onSubmit={onCreateReservation}
@@ -175,6 +183,20 @@ const ListingClient: React.FC<ListingClientProps> = ({
             </div>
           </div>
         </div>
+        <div id="contact-host" className="scroll-mt-28">
+          <ContactHostBox
+            listingId={listing.id}
+            listingTitle={listing.title}
+            host={listing.user}
+            currentUser={currentUser}
+          />
+        </div>
+        <ListingReviews
+          listingId={listing.id}
+          reviews={listing.reviews}
+          currentUser={currentUser}
+          canReview={canReview}
+        />
       </div>
     </Container>
   );

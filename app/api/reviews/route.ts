@@ -38,6 +38,39 @@ export async function POST(request: Request) {
     return NextResponse.json({ error: "Listing not found." }, { status: 404 });
   }
 
+  if (listing.userId === currentUser.id) {
+    return NextResponse.json({ error: "Hosts cannot review their own stay." }, { status: 403 });
+  }
+
+  const completedStay = await prisma.reservation.findFirst({
+    where: {
+      listingId,
+      userId: currentUser.id,
+      paymentStatus: "PAID",
+      endDate: { lt: new Date() },
+    },
+    select: { id: true },
+  });
+
+  if (!completedStay) {
+    return NextResponse.json(
+      { error: "Reviews are available after a completed, paid stay." },
+      { status: 403 }
+    );
+  }
+
+  const existingReview = await prisma.review.findFirst({
+    where: { listingId, userId: currentUser.id },
+    select: { id: true },
+  });
+
+  if (existingReview) {
+    return NextResponse.json(
+      { error: "You have already reviewed this stay." },
+      { status: 409 }
+    );
+  }
+
   const review = await prisma.review.create({
     data: {
       rating: numericRating,

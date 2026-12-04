@@ -14,6 +14,7 @@ export default async function getReservations(params: IParams) {
 
     if (listingId) {
       query.listingId = listingId;
+      query.paymentStatus = { in: ["PENDING", "PAID"] };
     }
 
     if (userId) {
@@ -29,6 +30,7 @@ export default async function getReservations(params: IParams) {
       include: {
         listing: {
           include: {
+            accessDetails: Boolean(userId || authorId),
             messages: {
               include: {
                 sender: true,
@@ -47,35 +49,57 @@ export default async function getReservations(params: IParams) {
       },
     });
 
-    const safeReservations = reservations.map((reservation: any) => ({
-      ...reservation,
-      createdAt: reservation.createdAt.toISOString(),
-      startDate: reservation.startDate.toISOString(),
-      endDate: reservation.endDate.toISOString(),
-      user: reservation.user
-        ? {
-            id: reservation.user.id,
-            name: reservation.user.name,
-            email: reservation.user.email,
-            phone: reservation.user.phone || null,
-            phoneVerified: Boolean(reservation.user.phoneVerified),
-          }
-        : null,
-      listing: {
-        ...reservation.listing,
-        createdAt: reservation.listing.createdAt.toISOString(),
-        messages: Array.isArray(reservation.listing.messages)
-          ? reservation.listing.messages.map((msg: any) => ({
-              id: msg.id,
-              body: msg.body,
-              needsHostHandoff: Boolean(msg.needsHostHandoff),
-              isSuggested: Boolean(msg.isSuggested),
-              createdAt: msg.createdAt.toISOString(),
-              senderName: msg.sender?.name || "Guest",
-            }))
-          : [],
-      },
-    }));
+    const now = new Date();
+    const safeReservations = reservations.map((reservation: any) => {
+      const { messages, accessDetails, ...listingFields } = reservation.listing;
+
+      return {
+        ...reservation,
+        createdAt: reservation.createdAt.toISOString(),
+        startDate: reservation.startDate.toISOString(),
+        endDate: reservation.endDate.toISOString(),
+        user: reservation.user
+          ? {
+              id: reservation.user.id,
+              name: reservation.user.name,
+              email: reservation.user.email,
+              phone: reservation.user.phone || null,
+              phoneVerified: Boolean(reservation.user.phoneVerified),
+            }
+          : null,
+        listing: {
+          ...listingFields,
+          createdAt: reservation.listing.createdAt.toISOString(),
+          arrivalDetails:
+            accessDetails &&
+            (!userId ||
+              (reservation.endDate >= now &&
+                ["PENDING", "PAID"].includes(reservation.paymentStatus)))
+            ? {
+                id: accessDetails.id,
+                arrivalNotes: accessDetails.arrivalNotes,
+                accessNotes: accessDetails.accessNotes,
+                pinLatitude: accessDetails.pinLatitude,
+                pinLongitude: accessDetails.pinLongitude,
+                wifiNetwork: accessDetails.wifiNetwork,
+                wifiPassword: accessDetails.wifiPassword,
+                powerNotes: accessDetails.powerNotes,
+                updatedAt: accessDetails.updatedAt.toISOString(),
+              }
+            : null,
+          messages: Array.isArray(messages)
+            ? messages.map((msg: any) => ({
+                id: msg.id,
+                body: msg.body,
+                needsHostHandoff: Boolean(msg.needsHostHandoff),
+                isSuggested: Boolean(msg.isSuggested),
+                createdAt: msg.createdAt.toISOString(),
+                senderName: msg.sender?.name || "Guest",
+              }))
+            : [],
+        },
+      };
+    });
 
     return safeReservations;
   } catch (error: any) {

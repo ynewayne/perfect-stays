@@ -15,12 +15,14 @@ interface ListingReviewsProps {
   listingId: string;
   reviews?: SafeReview[];
   currentUser?: SafeUser | null;
+  canReview: boolean;
 }
 
 const ListingReviews: React.FC<ListingReviewsProps> = ({
   listingId,
   reviews = [],
   currentUser,
+  canReview,
 }) => {
   const router = useRouter();
   const loginModal = useLoginModal();
@@ -79,13 +81,13 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
         </div>
       </div>
 
-      <form
+      {canReview ? <form
         onSubmit={handleSubmit}
         className="flex flex-col gap-4 p-4 border border-neutral-200 rounded-xl bg-neutral-50/50"
       >
         <div className="flex items-center justify-between flex-wrap gap-2">
           <span className="text-sm font-medium text-neutral-700">
-            Share a few details about your stay
+            Share a note about your completed stay
           </span>
           <div className="flex items-center gap-1">
             {[1, 2, 3, 4, 5].map((starValue) => {
@@ -140,7 +142,13 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
             onClick={() => {}}
           />
         </div>
-      </form>
+      </form> : (
+        <p className="rounded-xl border border-neutral-200 bg-neutral-50 p-4 text-sm leading-relaxed text-neutral-600">
+          {currentUser
+            ? "Guest reviews are available after a completed, paid stay."
+            : "Sign in after your stay to share a guest review."}
+        </p>
+      )}
 
       {reviews.length > 0 && (
         <div className="flex flex-col gap-5">
@@ -180,8 +188,7 @@ const ListingReviews: React.FC<ListingReviewsProps> = ({
       )}
       {reviews.length === 0 && (
         <p className="text-sm leading-relaxed text-neutral-600">
-          No guest notes yet. After your stay, share what made the place
-          memorable.
+          No guest notes yet. Reviews are shared by guests after their stay.
         </p>
       )}
     </div>

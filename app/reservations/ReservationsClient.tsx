@@ -9,6 +9,7 @@ import { SafeReservation, SafeUser } from "@/app/types";
 import Heading from "@/app/components/Heading";
 import Container from "@/app/components/Container";
 import ListingCard from "@/app/components/listings/ListingCard";
+import ArrivalDetails from "@/app/components/listings/ArrivalDetails";
 
 interface ReservationsClientProps {
   reservations: any[];
@@ -77,6 +78,11 @@ const ReservationsClient: React.FC<ReservationsClientProps> = ({
                 disabled={deletingId === reservation.id}
                 actionLabel="Cancel guest reservation"
                 currentUser={currentUser}
+              />
+              <ArrivalDetails
+                listingId={reservation.listing.id}
+                details={reservation.listing.arrivalDetails}
+                isHost
               />
 
               <div className="p-3 rounded-xl border border-neutral-200 bg-white text-xs flex flex-col gap-2">

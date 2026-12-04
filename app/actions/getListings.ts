@@ -88,6 +88,7 @@ export default async function getListings(params: IListingsParams) {
         query.NOT = {
           reservations: {
             some: {
+              paymentStatus: { in: ["PENDING", "PAID"] },
               startDate: { lt: requestedEnd },
               endDate: { gt: requestedStart },
             },

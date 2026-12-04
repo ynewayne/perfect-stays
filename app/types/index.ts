@@ -1,4 +1,11 @@
-import { Listing, Message, Reservation, Review, User } from "@prisma/client";
+import {
+  Listing,
+  ListingAccessDetails,
+  Message,
+  Reservation,
+  Review,
+  User,
+} from "@prisma/client";
 
 export type SafeListing = Omit<Listing, "createdAt"> & {
   createdAt: string;
@@ -11,7 +18,24 @@ export type SafeReservation = Omit<
   createdAt: string;
   startDate: string;
   endDate: string;
-  listing: SafeListing;
+  listing: SafeListing & {
+    arrivalDetails: SafeArrivalDetails | null;
+  };
+};
+
+export type SafeArrivalDetails = Omit<
+  ListingAccessDetails,
+  "updatedAt" | "listingId"
+> & {
+  updatedAt: string;
+};
+
+export type SafeWishlist = {
+  id: string;
+  name: string;
+  listingIds: string[];
+  createdAt: string;
+  listings: SafeListing[];
 };
 
 export type SafeReview = Omit<Review, "createdAt" | "user"> & {

@@ -1,6 +1,7 @@
 "use client";
 
 import { Range } from "react-date-range";
+import Link from "next/link";
 
 import Button from "../Button";
 import Calendar from "../inputs/Calendar";
@@ -8,9 +9,11 @@ import Calendar from "../inputs/Calendar";
 export type PaymentMethod = "MPESA" | "CARD" | "PAYPAL" | "PAYSTACK";
 
 interface ListingReservationProps {
+  listingId: string;
   price: number;
   dateRange: Range;
   totalPrice: number;
+  numberOfNights: number;
   onChangeDate: (value: Range) => void;
   onSubmit: () => void;
   disabled?: boolean;
@@ -22,9 +25,11 @@ interface ListingReservationProps {
 }
 
 const ListingReservation: React.FC<ListingReservationProps> = ({
+  listingId,
   price,
   dateRange,
   totalPrice,
+  numberOfNights,
   onChangeDate,
   onSubmit,
   disabled,
@@ -65,6 +70,29 @@ const ListingReservation: React.FC<ListingReservationProps> = ({
         disabledDates={disabledDates}
         onChange={(value) => onChangeDate(value.selection)}
       />
+      <hr />
+      <div className="flex flex-col gap-2 p-4 text-sm">
+        <div className="flex items-center justify-between gap-3">
+          <span className="text-neutral-600">
+            $ {price} × {numberOfNights} {numberOfNights === 1 ? "night" : "nights"}
+          </span>
+          <span className="font-medium text-neutral-800">$ {totalPrice}</span>
+        </div>
+        <div className="flex items-center justify-between gap-3 text-neutral-600">
+          <span>Cleaning and service fees</span>
+          <span>None listed</span>
+        </div>
+        <p className="text-xs leading-relaxed text-neutral-500">
+          Cancellation terms have not been provided for this stay. Please{" "}
+          <Link
+            href={`/listings/${listingId}#contact-host`}
+            className="font-medium text-neutral-800 underline underline-offset-2"
+          >
+            confirm them with the host
+          </Link>{" "}
+          before booking.
+        </p>
+      </div>
       <hr />
       <div className="p-4 flex flex-col gap-2.5">
         <div className="text-xs font-semibold uppercase tracking-wide text-neutral-500">

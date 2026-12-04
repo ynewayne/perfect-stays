@@ -10,6 +10,7 @@ import { SafeReservation, SafeUser } from "@/app/types";
 import Heading from "@/app/components/Heading";
 import Container from "@/app/components/Container";
 import ListingCard from "@/app/components/listings/ListingCard";
+import ArrivalDetails from "@/app/components/listings/ArrivalDetails";
 import dynamic from "next/dynamic";
 import { getCityProfile, getNearbyExperiences } from "@/app/libs/getNearbyExperiences";
 
@@ -113,6 +114,11 @@ const TripsClient: React.FC<TripsClientProps> = ({
                 disabled={deletingId === reservation.id}
                 actionLabel="Cancel reservation"
                 currentUser={currentUser}
+              />
+              <ArrivalDetails
+                listingId={reservation.listing.id}
+                details={reservation.listing.arrivalDetails}
+                isHost={false}
               />
               <div className="px-2 py-1.5 rounded-lg border border-neutral-200 bg-neutral-50 text-xs flex flex-col gap-1">
                 <div className="flex items-center justify-between">

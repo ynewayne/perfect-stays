@@ -306,6 +306,7 @@ export async function POST(request: Request) {
     where: {
       listingId,
       ...(existingOwnPending ? { id: { not: existingOwnPending.id } } : {}),
+      paymentStatus: { in: ["PENDING", "PAID"] },
       AND: [
         { startDate: { lt: parsedEnd } },
         { endDate: { gt: parsedStart } },
