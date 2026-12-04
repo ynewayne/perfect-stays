@@ -6,6 +6,11 @@ body,
   height: 100%;
 }
 
+html,
+body {
+  overflow-x: clip;
+}
+
 .leaflet-bottom,
 .leaflet-control,
 .leaflet-pane,

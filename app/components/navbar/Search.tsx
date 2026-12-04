@@ -55,7 +55,7 @@ const Search = () => {
       onClick={searchModal.onOpen}
       className="
         border-[1px] 
-        w-full 
+        w-full
         md:w-auto 
         py-2 
         rounded-full 
@@ -70,6 +70,7 @@ const Search = () => {
           flex 
           flex-row 
           items-center 
+          min-w-0
           justify-between
         "
       >
@@ -77,7 +78,10 @@ const Search = () => {
           className="
             text-sm 
             font-semibold 
-            px-6
+            min-w-0
+            truncate
+            px-3
+            sm:px-6
           "
         >
           {locationLabel}
@@ -88,7 +92,8 @@ const Search = () => {
             sm:block 
             text-sm 
             font-semibold 
-            px-6 
+            px-3
+            sm:px-6
             border-x-[1px] 
             flex-1 
             text-center
@@ -99,13 +104,16 @@ const Search = () => {
         <div
           className="
             text-sm 
-            pl-6 
+            shrink-0
+            pl-3
+            sm:pl-6
             pr-2 
             text-gray-600 
             flex 
             flex-row 
             items-center 
-            gap-3
+            gap-2
+            sm:gap-3
           "
         >
           <div className="hidden sm:block">{guestLabel}</div>

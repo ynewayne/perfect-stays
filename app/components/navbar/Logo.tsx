@@ -9,10 +9,10 @@ const Logo = () => {
   return (
     <div
       onClick={() => router.push("/")}
-      className="hidden md:flex items-center gap-2 cursor-pointer text-rose-500"
+      className="flex shrink-0 items-center gap-1.5 cursor-pointer text-rose-500 md:gap-2"
     >
-      <TbBuildingCommunity size={32} />
-      <span className="font-bold text-xl tracking-tight">Perfect Stays</span>
+      <TbBuildingCommunity size={28} className="md:h-8 md:w-8" />
+      <span className="whitespace-nowrap text-sm font-bold tracking-tight sm:text-base md:text-xl">Perfect Stays</span>
     </div>
   );
 };

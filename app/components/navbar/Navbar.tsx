@@ -28,12 +28,15 @@ const Navbar: React.FC<NavbarProps> = ({ currentUser }) => {
             flex-row 
             items-center 
             justify-between
-            gap-3
+          min-w-0
+          gap-2
             md:gap-0
           "
           >
             <Logo />
-            <Search />
+            <div className="min-w-0 flex-1 md:flex-none">
+              <Search />
+            </div>
             <UserMenu currentUser={currentUser} />
           </div>
         </Container>

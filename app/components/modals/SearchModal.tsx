@@ -149,8 +149,8 @@ const SearchModal = () => {
   let bodyContent = (
     <div className="flex flex-col gap-8">
       <Heading
-        title="Where do you wanna go?"
-        subtitle="Find the perfect location!"
+        title="Where would you like to stay?"
+        subtitle="Choose a place to begin your search."
       />
       <CountrySelect
         value={location}
@@ -165,7 +165,7 @@ const SearchModal = () => {
       <div className="flex flex-col gap-8">
         <Heading
           title="When do you plan to go?"
-          subtitle="Make sure everyone is free!"
+          subtitle="Choose the dates that suit your stay."
         />
         <Calendar
           onChange={(value) => setDateRange(value.selection)}
@@ -178,7 +178,7 @@ const SearchModal = () => {
   if (step === STEPS.INFO) {
     bodyContent = (
       <div className="flex flex-col gap-8">
-        <Heading title="More information" subtitle="Find your perfect place!" />
+        <Heading title="A little more about your stay" subtitle="We’ll narrow the search to suit your plans." />
         <Counter
           onChange={(value) => setGuestCount(value)}
           value={guestCount}
@@ -208,7 +208,7 @@ const SearchModal = () => {
       <div className="flex flex-col gap-6">
         <Heading
           title="Stress-free arrival essentials"
-          subtitle="Filter for instant confirmation and ready-to-rest comforts"
+          subtitle="Choose the comforts and booking options that matter to you."
         />
 
         <div className="flex items-center justify-between p-3.5 rounded-xl border border-neutral-200 bg-neutral-50">
@@ -217,7 +217,7 @@ const SearchModal = () => {
               Instant Book only
             </div>
             <div className="text-xs text-neutral-500">
-              Skip waiting for approval when you need a room right away
+              Book a stay that confirms without host approval
             </div>
           </div>
           <button

@@ -19,7 +19,7 @@ const font = Nunito({
 export const metadata: Metadata = {
   title: "Perfect Stays",
   description:
-    "Discover and book unique stays around the world with Perfect Stays.",
+    "Thoughtfully kept stays for slower mornings, coastal breaks, and time well spent.",
 };
 
 export default async function RootLayout({
@@ -41,7 +41,7 @@ export default async function RootLayout({
           <ProfileModal currentUser={currentUser} />
           <Navbar currentUser={currentUser} />
         </ClientOnly>
-        <div className="pb-20 pt-28">{children}</div>
+        <main className="min-w-0 overflow-x-clip pb-20 pt-28">{children}</main>
       </body>
     </html>
   );

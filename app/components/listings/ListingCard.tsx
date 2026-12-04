@@ -69,12 +69,12 @@ const ListingCard: React.FC<ListingCardProps> = ({
   return (
     <div
       onClick={() => router.push(`/listings/${data.id}`)}
-      className="col-span-1 cursor-pointer group"
+      className="col-span-1 min-w-0 cursor-pointer group"
     >
       <div className="flex flex-col gap-2 w-full">
         <div
           className="
-            aspect-square 
+            aspect-[4/3]
             w-full 
             relative 
             overflow-hidden 

@@ -24,77 +24,77 @@ export const categories = [
   {
     label: "Beach",
     icon: TbBeach,
-    description: "This property is close to the beach!",
+    description: "Coastal homes for salt air and slower days.",
   },
   {
     label: "Windmills",
     icon: GiWindmill,
-    description: "This property is has windmills!",
+    description: "Quiet stays among open fields and wide skies.",
   },
   {
     label: "Modern",
     icon: MdOutlineVilla,
-    description: "This property is modern!",
+    description: "Considered spaces with clean, contemporary lines.",
   },
   {
     label: "Countryside",
     icon: TbMountain,
-    description: "This property is in the countryside!",
+    description: "Country homes with room to settle in.",
   },
   {
     label: "Pools",
     icon: TbPool,
-    description: "This is property has a beautiful pool!",
+    description: "A private pool for unhurried afternoons.",
   },
   {
     label: "Islands",
     icon: GiIsland,
-    description: "This property is on an island!",
+    description: "Island retreats shaped by the water around them.",
   },
   {
     label: "Lake",
     icon: GiBoatFishing,
-    description: "This property is near a lake!",
+    description: "Lakeside stays close to the water.",
   },
   {
     label: "Skiing",
     icon: FaSkiing,
-    description: "This property has skiing activities!",
+    description: "Mountain stays near the slopes.",
   },
   {
     label: "Castles",
     icon: GiCastle,
-    description: "This property is an ancient castle!",
+    description: "Distinctive historic homes with a sense of place.",
   },
   {
     label: "Caves",
     icon: GiCaveEntrance,
-    description: "This property is in a spooky cave!",
+    description: "Unusual stays carved into the landscape.",
   },
   {
     label: "Camping",
     icon: GiForestCamp,
-    description: "This property offers camping activities!",
+    description: "Simple stays close to the outdoors.",
   },
   {
     label: "Arctic",
     icon: BsSnow,
-    description: "This property is in arctic environment!",
+    description: "Remote retreats in crisp northern landscapes.",
   },
   {
     label: "Desert",
     icon: GiCactus,
-    description: "This property is in the desert!",
+    description: "Desert stays beneath open skies.",
   },
   {
     label: "Barns",
     icon: GiBarn,
-    description: "This property is in a barn!",
+    description: "Restored rural homes with original character.",
   },
   {
     label: "Lux",
     icon: IoDiamond,
-    description: "This property is brand new and luxurious!",
+    description: "Exceptional homes, thoughtfully appointed.",
   },
 ];
 
@@ -116,8 +116,10 @@ const Categories = () => {
           flex 
           flex-row 
           items-center 
-          justify-between
+          justify-start
+          gap-6
           overflow-x-auto
+          overscroll-x-contain
         "
       >
         {categories.map((item) => (
